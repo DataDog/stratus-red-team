@@ -88,8 +88,8 @@ func detonate(_ map[string]string, providers stratus.CloudProviders) error {
 	// watching service account creation and provisioning secrets for them
 	// see https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/#token-controller
 	var secretName string
-	err = wait.PollImmediate(1*time.Second, 1*time.Minute, func() (done bool, err error) {
-		name, err := getServiceAccountSecretName(client)
+	err = wait.PollUntilContextTimeout(ctx, 1*time.Second, 1*time.Minute, true, func(ctx context.Context) (done bool, err error) {
+		name, err := getServiceAccountSecretName(ctx, client)
 		secretName = name
 		return name != "", err
 	})
@@ -109,8 +109,8 @@ func detonate(_ map[string]string, providers stratus.CloudProviders) error {
 }
 
 // Returns the name of the K8s secret containing the long-lived service account token
-func getServiceAccountSecretName(client *kubernetes.Clientset) (string, error) {
-	serviceAccount, err := client.CoreV1().ServiceAccounts(namespace).Get(context.Background(), serviceAccount.Name, metav1.GetOptions{})
+func getServiceAccountSecretName(ctx context.Context, client *kubernetes.Clientset) (string, error) {
+	serviceAccount, err := client.CoreV1().ServiceAccounts(namespace).Get(ctx, serviceAccount.Name, metav1.GetOptions{})
 	if err != nil {
 		return "", err
 	}
