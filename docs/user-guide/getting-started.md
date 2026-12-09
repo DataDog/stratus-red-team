@@ -2,7 +2,7 @@
 
 ## Installation
 
-Direct install (requires Go 1.26+):
+Direct install (requires Go 1.27+):
 
 ```
 go install -v github.com/datadog/stratus-red-team/v2/cmd/stratus@latest
