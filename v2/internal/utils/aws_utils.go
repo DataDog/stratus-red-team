@@ -7,7 +7,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/credentials/stscreds"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
@@ -133,7 +132,6 @@ func ListAllObjectVersions(s3Client *s3.Client, bucketName string) ([]s3types.Ob
 }
 
 func DownloadAllObjects(client *s3.Client, bucketName string) error {
-	downloader := manager.NewDownloader(client)
 	paginator := s3.NewListObjectsV2Paginator(client, &s3.ListObjectsV2Input{
 		Bucket: &bucketName,
 	})
@@ -143,13 +141,20 @@ func DownloadAllObjects(client *s3.Client, bucketName string) error {
 			return fmt.Errorf("unable to list bucket objects: %w", err)
 		}
 		for _, obj := range page.Contents {
-			buf := manager.NewWriteAtBuffer([]byte{})
-			_, err := downloader.Download(context.Background(), buf, &s3.GetObjectInput{
+			out, err := client.GetObject(context.Background(), &s3.GetObjectInput{
 				Bucket: &bucketName,
 				Key:    obj.Key,
 			})
 			if err != nil {
 				return fmt.Errorf("unable to download object %s: %w", *obj.Key, err)
+			}
+			_, copyErr := io.Copy(io.Discard, out.Body)
+			closeErr := out.Body.Close()
+			if copyErr != nil {
+				return fmt.Errorf("unable to read object %s: %w", *obj.Key, copyErr)
+			}
+			if closeErr != nil {
+				return fmt.Errorf("unable to close object %s body: %w", *obj.Key, closeErr)
 			}
 		}
 	}

@@ -73,7 +73,7 @@ func detonate(params map[string]string, providers stratus.CloudProviders) error 
 	log.Println("Injecting malicious user data")
 	_, err = ec2Client.ModifyInstanceAttribute(context.Background(), &ec2.ModifyInstanceAttributeInput{
 		InstanceId: &instanceId,
-		UserData:   &types.BlobAttributeValue{Value: maliciousUserData},
+		UserData:   &types.SecureBlobAttributeValue{Value: maliciousUserData},
 	})
 	if err != nil {
 		return errors.New("unable to update user data: " + err.Error())

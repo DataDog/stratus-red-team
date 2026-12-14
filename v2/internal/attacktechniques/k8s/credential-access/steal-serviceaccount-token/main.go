@@ -1,6 +1,7 @@
 package kubernetes
 
 import (
+	"context"
 	_ "embed"
 	"errors"
 	"github.com/datadog/stratus-red-team/v2/pkg/stratus/log"
@@ -99,7 +100,7 @@ func detonate(params map[string]string, providers stratus.CloudProviders) error 
 	}
 
 	stdout := new(strings.Builder)
-	err = exec.Stream(remotecommand.StreamOptions{Stdout: stdout})
+	err = exec.StreamWithContext(context.Background(), remotecommand.StreamOptions{Stdout: stdout})
 	if err != nil {
 		return errors.New("unable to execute command in pod: " + err.Error())
 	}

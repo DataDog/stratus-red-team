@@ -1,6 +1,6 @@
 module github.com/datadog/stratus-red-team/examples/custom_expand_cli
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/aws/aws-sdk-go-v2/service/iam v1.53.4
