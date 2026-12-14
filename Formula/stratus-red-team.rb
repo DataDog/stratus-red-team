@@ -5,13 +5,13 @@
 class StratusRedTeam < Formula
   desc ""
   homepage "https://stratus-red-team.cloud"
-  version "2.38.2"
+  version "2.39.0"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.38.2/stratus-red-team_Darwin_x86_64.tar.gz"
-      sha256 "075d04de9e251689868d42ef037bccf2d2392145c551e6159988dfa780918383"
+      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.39.0/stratus-red-team_Darwin_x86_64.tar.gz"
+      sha256 "00601ff101f02f244a337c500c8862ea3b2abc324d5e8d7f1723cb97cc702b81"
 
       define_method(:install) do
         bin.install "stratus"
@@ -21,8 +21,8 @@ class StratusRedTeam < Formula
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.38.2/stratus-red-team_Darwin_arm64.tar.gz"
-      sha256 "9aa3efcfa7ea5a9fd3b362c16a409c400c701fc4d3cbb7d507ba9dd71bf5204e"
+      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.39.0/stratus-red-team_Darwin_arm64.tar.gz"
+      sha256 "7a98d40142f0a76d265509552356967fcd74e8e81c0e842557096b3ac61edeef"
 
       define_method(:install) do
         bin.install "stratus"
@@ -35,8 +35,8 @@ class StratusRedTeam < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.38.2/stratus-red-team_Linux_x86_64.tar.gz"
-      sha256 "2e2448f42dc5ab44aaef602ed2a8d9b7220a82f987d2a06620cf341a192873b4"
+      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.39.0/stratus-red-team_Linux_x86_64.tar.gz"
+      sha256 "c353f5d5618a9e833945e1ad6b6bb30f499776c3d5264db2bb9867bc18fabb51"
       define_method(:install) do
         bin.install "stratus"
 
@@ -45,8 +45,8 @@ class StratusRedTeam < Formula
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.38.2/stratus-red-team_Linux_arm64.tar.gz"
-      sha256 "20cd30efdbe1e1e6335bbb31dd0e17ba8395e9951693eb91b1fa4d2a8430c252"
+      url "https://github.com/DataDog/stratus-red-team/releases/download/v2.39.0/stratus-red-team_Linux_arm64.tar.gz"
+      sha256 "44ecf2c4e406c7dbe0e760de1731807cc71acc12a26bfa670bf2596a884faac5"
       define_method(:install) do
         bin.install "stratus"
 
