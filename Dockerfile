@@ -1,14 +1,21 @@
-FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
+# syntax=docker/dockerfile:1
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS builder
 ARG VERSION=dev-snapshot
-RUN mkdir /build
-RUN apk add --update make
 WORKDIR /build
-ADD . /build
-RUN make BUILD_VERSION=${VERSION}
+COPY . /build
+RUN mkdir -p /build/bin \
+    && CGO_ENABLED=0 make BUILD_VERSION="${VERSION}"
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runner
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS runner
 LABEL org.opencontainers.image.source="https://github.com/DataDog/stratus-red-team/"
-COPY --from=builder /build/bin/stratus /stratus
-RUN apk add --update git # git is needed for Terraform to download external modules at runtime
+
+# Stratus downloads Terraform and caches state under $HOME/.stratus-red-team;
+# point writable paths to /tmp for UID 65532 (nonroot).
+ENV HOME=/tmp \
+    TMPDIR=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache
+
+COPY --from=builder --chown=65532:65532 /build/bin/stratus /stratus
+USER 65532:65532
 ENTRYPOINT ["/stratus"]
 CMD ["--help"]
